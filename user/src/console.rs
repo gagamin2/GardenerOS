@@ -1,31 +1,46 @@
-use core::fmt::{self, Write};
-use super::write;
+use crate::write;
+use crate::read;
 
+const STDIN: usize = 0;
 const STDOUT: usize = 1;
 
-struct Stdout;
-
-impl Write for Stdout {
-    fn write_str(&mut self, s: &str) -> fmt::Result {
-        write(STDOUT, s.as_bytes());
-        Ok(())
-    }
+pub fn putchar(ch: u8) {
+    write(STDOUT, &[ch]);
 }
 
-pub fn print(args: fmt::Arguments) {
-    Stdout.write_fmt(args).unwrap();
+pub fn getchar() -> u8 {
+    let mut c = [0u8; 1];
+    read(STDIN, &mut c);
+    c[0]
 }
 
 #[macro_export]
 macro_rules! print {
-    ($fmt: literal $(, $($arg: tt)+)?) => {
-        $crate::console::print(format_args!($fmt $(, $($arg)+)?))
-    };
+    ($($arg:tt)*) => ({
+        $crate::console::print_fmt(format_args!($($arg)*));
+    });
 }
 
 #[macro_export]
 macro_rules! println {
-    ($fmt: literal $(, $($arg: tt)+)?) => {
-        $crate::console::print(format_args!(concat!($fmt, "\n") $(, $($arg)+)?))
-    };
+    ($($arg:tt)*) => ({
+        $crate::console::print_fmt(format_args!($($arg)*));
+        $crate::console::putchar(b'\n');
+    });
+}
+
+pub fn print_fmt(args: core::fmt::Arguments) {
+    use core::fmt::Write;
+    write!(Stdout, "{}", args).unwrap();
+}
+
+struct Stdout;
+
+impl core::fmt::Write for Stdout {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        for c in s.bytes() {
+            putchar(c);
+        }
+        Ok(())
+    }
 }

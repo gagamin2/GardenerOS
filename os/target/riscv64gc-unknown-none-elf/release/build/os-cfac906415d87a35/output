@@ -3,3 +3,6 @@ cargo:rerun-if-changed=../user/target/riscv64gc-unknown-none-elf/release/
 app_0: 00power_3
 app_1: 02power_7
 app_2: 03sleep
+app_3: 04power_5
+app_4: initproc
+app_5: user_shell
